@@ -25,23 +25,6 @@ të mbarojë koha. Skedari në disk zëvendësohet vetëm nga një zgjidhje e ko
 me të njëjtën dosje `-o` vazhdon aty ku ka mbetur. Koha cakton vetëm ku ndalet kërkimi, jo çka provohet: për rezultat krejtësisht
 të përsëritshëm (buxhet fiks) përdoret `solve.py`.
 
-### Krahasim me PyVRP 0.14.1
-
-PyVRP u modelua me të njëjtin problem, 2 ekzekutime nga 180 s (1 fije), kundër zgjidhjeve tona të dorëzuara:
-
-| Instanca | PyVRP, më e mira | Kjo zgjidhje |
-|---|---:|---:|
-| e | 0.8330 | 0.8470 |
-| g | 0.9558 | 0.9608 |
-| j | 0.8272 | 0.8498 |
-| k | 0.8381 (1 ekzekutim) | 0.8475 |
-| m | 0.7664 | 0.8018 |
-| hard_E | 0.4434 | 0.4448 |
-| syn_C | 0.9450 | 0.9572 |
-| syn_D | 0.8877 | 0.9095 |
-
-Koha e llogaritjes s'ishte e barabartë për të dy, prandaj tabela tregon cilësinë e zgjidhjeve, jo shpejtësinë.
-
 ## Ideja
 
 Rezultati ndahet sipas rrugëve:
@@ -113,52 +96,74 @@ Të gjitha rezultatet më poshtë u pranuan nga validatori zyrtar (kodi C++ i or
 u hoqën vetëm kufijtë e madhësisë). Makina e testimit: 2 bërthama në 2.1 GHz.
 
 **100 instancat e reja** (`solutions/test_100`): 100/100 valide dhe optimale të vërtetuara, shuma 48.160376234, 109 s gjithsej.
-Nga algoritmet e grupit, vetëm `dp-memo` e arrin tavanin në të 100-tat (677 s sipas CSV-së së dataset-it, makinë tjetër).
 
 **10 qytetet "hardened"**: 10/10 optimale, 63 s gjithsej.
 
 **Instancat ku koha vërtet kufizon** (`instances_hard/`, `solutions/hard/`). A–E janë ato origjinale, me T para përgjysmimit:
 
-| Instanca | Ky zgjidhës | Më i miri i mëparshëm | Burimi i krahasimit |
-|---|---:|---:|---|
-| Gara CLIPP, C | 0.8216 | 0.822 | modeli ILP dhe ekipi i parë |
-| Gara CLIPP, O | 0.8053 | 0.805 | modeli ILP dhe ekipi i parë |
-| Gara CLIPP, E | **0.8470** | 0.802 | ekipi i parë |
-| A | **0.9179** | 0.9096 | CP-SAT, 1 orë |
-| B | 1.0000 | 1.0000 | docs/dynamic-programming.md |
-| C | **0.9572** | 0.9056 | dp-memo-ls |
-| D | **0.9095** | 0.8564 | docs/dynamic-programming.md |
-| E | **0.7925** | 0.7161 | docs/dynamic-programming.md |
-| E hardened | **0.4448** | 0.4403 | dp-memo-ls |
-| Presheva realistic | **0.9280** | 0.9011 | dp-memo-ls |
-| Ulqini realistic | **0.9169** | 0.7889 | dp-memo |
+| Instanca | Score |
+|---|---:|
+| Gara CLIPP, C | 0.8216 |
+| Gara CLIPP, O | 0.8053 |
+| Gara CLIPP, E | 0.8470 |
+| A | 0.9179 |
+| B | 1.0000 |
+| C | 0.9572 |
+| D | 0.9095 |
+| E | 0.7925 |
+| E hardened | 0.4448 |
+| Presheva realistic | 0.9280 |
+| Ulqini realistic | 0.9169 |
 
 Presheva u ekzekutua me `--effort 2`, Ulqini me `--effort 1 --threads 1` (15 min), tjerat me `--effort 8` (3 s deri 10 min).
 
 **13 instancat e punimit "The Climate-Integrated Street Cleaning Problem"** (`instances_paper/`, `solutions/paper_13/`),
-me `--effort 8`, krahasuar me Tabelën 5 të punimit:
+me `--effort 8`:
 
-| Instanca | Ky zgjidhës | MILP | Heuristika më e mirë |
-|---|---:|---:|---:|
-| a | 0.7046 | 0.7046 | 0.6116 |
-| b | 0.9677 | 0.9677 | 0.9393 |
-| c | 0.8216 | 0.8216 | 0.8086 |
-| d | e pamundur (provë) | N/A | N/A |
-| e | **0.8470** | N/A | 0.6917 |
-| f | **0.8248** | N/A | 0.7137 |
-| g | 0.9608 | **0.9657** | 0.8885 |
-| i | e pamundur (provë) | N/A | N/A |
-| j | **0.8498** | N/A | N/A |
-| k | **0.8475** | N/A | N/A |
-| m | **0.8018** | N/A | 0.7042 |
-| n | 0.9472 | 0.9472 | 0.9242 |
-| o | 0.8053 | 0.8053 | 0.7879 |
+| Instanca | Score |
+|---|---:|
+| a | 0.7046 |
+| b | 0.9677 |
+| c | 0.8216 |
+| d | e pamundur (provë) |
+| e | 0.8470 |
+| f | 0.8248 |
+| g | 0.9608 |
+| i | e pamundur (provë) |
+| j | 0.8498 |
+| k | 0.8475 |
+| m | 0.8018 |
+| n | 0.9472 |
+| o | 0.8053 |
 
-Punimi i lë d, i, j, k si të pazgjidhura. Për j dhe k këtu ka zgjidhje valide. Për d dhe i, `prove_infeasible.py` vërteton
-se zgjidhja valide s'ekziston: kamionëve që guxojnë t'i bëjnë rrugët e detyrueshme u mungon koha edhe në rastin ideal.
+Për d dhe i, `prove_infeasible.py` vërteton se zgjidhja valide s'ekziston: kamionëve që guxojnë t'i bëjnë rrugët e detyrueshme u mungon koha edhe në rastin ideal.
 
-**Test qëndrueshmërie**: 10 nga 100 instancat, me 1 deri 4 kamionë më pak. Ky zgjidhës: 8/10 valide, që të 8-tat optimale.
-`dp-memo` dhe `dp-memo-ls`: 4/10 valide. Dy instancat e mbetura s'i zgjidhi askush.
+**Test qëndrueshmërie**: 10 nga 100 instancat, me 1 deri 4 kamionë më pak. 8/10 valide, që të 8-tat optimale.
+Për dy të tjerat s'u gjet plan valid.
+
+### Instancat e reja: flotë e përzier S/M/L dhe qytete shumë të mëdha
+
+Validimi është bërë me validatorin zyrtar C++ (`CLIPP-Optimization-Competition/solution-validator`), me kufijtë e madhësisë
+të hequr (nyje ≤ 10 000, rrugë ≤ 100 000, T ≤ 1 000 000, kamionë ≤ 100), sepse versioni origjinal i refuzon këto instanca
+para se ta lexojë zgjidhjen. Të gjitha rregullat e tjera dhe formula e score-it janë kodi origjinal. Tabela e plotë:
+`solutions/validimi_zyrtar.csv`.
+
+| Dosja | Instanca | Nyje | Rrugë | Kamionë | T (s) | Statusi | Score | Kufiri |
+|---|---|---:|---:|---:|---:|---|---:|---:|
+| `new_3` | BR-Brasilia | 20 816 | 27 615 | 47 | 40 000 | VALID | 1.000000000 | 1.0 |
+| `new_3` | CN-Chongqing | 76 836 | 105 081 | 221 | 100 000 | VALID | 1.000000000 | 1.0 |
+| `new_3` | VN-Hanoi | 114 001 | 140 174 | 106 | 80 000 | VALID | 1.000000000 | 1.0 |
+| `new_3_full_T` | BR-Brasilia | 20 816 | 27 615 | 47 | 86 259 | VALID | 1.000000000 | 1.0 |
+| `new_3_full_T` | CN-Chongqing | 76 836 | 105 081 | 221 | 211 014 | VALID | 1.000000000 | 1.0 |
+| `new_3_full_T` | VN-Hanoi | 114 001 | 140 174 | 106 | 276 492 | VALID | 1.000000000 | 1.0 |
+| `test_100` | DE-Dortmund | 54 353 | 60 904 | 44 | 166 467 | VALID | 0.483827787 | 0.483827787 |
+| `test_100` | KR-Gimhae | 14 628 | 19 161 | 40 | 67 741 | VALID | 0.481331103 | 0.481331103 |
+| `test_100` | ZA-Pretoria | 139 090 | 182 475 | 117 | 316 853 | VALID | 0.483499109 | 0.483499109 |
+
+- `new_3` (instancat në `instances_new/`) dhe `new_3_full_T` (në `instances_new_full_T/`) janë të njëjtat qytete me kohë të
+  ndryshme `T`. Me flotë të përzier S/M/L çdo rrugë pastrohet nga klasa që i përshtatet saktë, prandaj humbja e ujit është 0
+  dhe score-i arrin maksimumin absolut 1.0 (Coverage = Efficiency = 1).
+- Ekzekutimi i dytë i solverit i riprodhon zgjidhjet bit për bit (determinizëm). Koha: 1–37 s për instancë.
 
 ## Kufizimet
 

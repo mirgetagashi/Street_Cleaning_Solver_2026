@@ -1,0 +1,4 @@
+instance,valid,score,upper_bound,proven_optimal,coverage,efficiency,total_time,seconds
+BR-Brasilia,True,1.0,1.0,True,1.0,1.0,1087205,1.88
+CN-Chongqing,True,1.0,1.0,True,1.0,1.0,14045780,26.49
+VN-Hanoi,True,1.0,1.0,True,1.0,1.0,4745201,23.89
