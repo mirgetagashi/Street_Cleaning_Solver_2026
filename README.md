@@ -5,10 +5,9 @@ Python, pa asnjë numër të rastit: e njëjta instancë jep të njëjtën zgjid
 ## Si ekzekutohet
 
 ```bash
-python solve.py instances/ -o solutions          # krejt dosja
-python solve.py instance.txt --effort 8 -v       # kërkim më i gjatë, me hapat e shfaqur
-python solve.py --check instance.txt zgjidhja.txt
-python -m unittest discover tests
+python street_cleaning.py instances/ -o solutions          # krejt dosja
+python street_cleaning.py instance.txt --effort 8 -v       # kërkim më i gjatë, me hapat e shfaqur
+python street_cleaning.py --check instance.txt zgjidhja.txt
 ```
 
 Ndërtimi (hapat 1–3) përdor vetëm Python standard (3.10+). Kërkimi (hapat 4–6) kërkon `pip install numba`.
@@ -17,13 +16,13 @@ Herën e parë numba kompajlon kodin (rreth gjysmë minute), pastaj e mban të g
 ### Dita e garës
 
 ```bash
-python race.py instances/ -o gara --minutes 55
+python street_cleaning.py instances/ -o gara --race 55
 ```
 
 Shkruan menjëherë një zgjidhje për çdo instancë, pastaj i përmirëson me radhë ato që s'janë ende optimale të vërtetuara, deri sa
 të mbarojë koha. Skedari në disk zëvendësohet vetëm nga një zgjidhje e kontrolluar dhe jo më e dobët. Mund të ndalet me Ctrl+C;
 me të njëjtën dosje `-o` vazhdon aty ku ka mbetur. Koha cakton vetëm ku ndalet kërkimi, jo çka provohet: për rezultat krejtësisht
-të përsëritshëm (buxhet fiks) përdoret `solve.py`.
+të përsëritshëm (buxhet fiks) përdoret komanda pa `--race`.
 
 ## Ideja
 
@@ -36,16 +35,16 @@ Pra rëndësi ka vetëm **cila rrugë u pastrua nga cila klasë kamioni**. Nga k
 plus secila opsionale me δ > 0, e pastruar nga kamioni më i vogël që e mban. Asnjë algoritëm s'mund ta kalojë.
 Kur zgjidhja e arrin tavanin, ajo është optimale e vërtetuar dhe programi ndalet (`OPTIMALE`).
 
-| Hapi | Çka bëhet | Skedari | Teknika nga lënda |
+| Hapi | Çka bëhet | Pjesa në skript | Teknika nga lënda |
 |---|---|---|---|
-| 1 | Detyrat, δ, tavani dhe kufiri me kohë totale C·T | `model.py` | Knapsack i pjesshëm = relaksim linear (lig. 9–11) |
-| 2 | Tur gjigant me fqinjin më të afërt, 8 variante | `construct.py` | Dijkstra, greedy |
-| 3 | Turi pritet në rrugë ≤ T; prerja më e gjatë jep numrin minimal të kamionëve për atë tur | `construct.py` | Greedy me provë optimaliteti |
-| 4 | LNS: prish një zonë, rindërtoje, prano ose kthe mbrapa | `kernel.py` | Greedy, memoization me tabelë hash (lig. 4–7) |
-| 5 | Popullatë planesh: kryqëzim rrugësh + LNS, disa "ishuj" | `population.py` | Bashkësi hash për ngjashmërinë |
-| 6 | Për rrjete shumë të mëdha: nënprobleme me pak kamionë | `divide.py` | Divide and conquer |
+| 1 | Detyrat, δ, tavani dhe kufiri me kohë totale C·T | Instanca, detyrat dhe kufiri | Knapsack i pjesshëm = relaksim linear (lig. 9–11) |
+| 2 | Tur gjigant me fqinjin më të afërt, 8 variante | Ndërtimi i parë | Dijkstra, greedy |
+| 3 | Turi pritet në rrugë ≤ T; prerja më e gjatë jep numrin minimal të kamionëve për atë tur | Ndërtimi i parë | Greedy me provë optimaliteti |
+| 4 | LNS: prish një zonë, rindërtoje, prano ose kthe mbrapa | Bërthama LNS | Greedy, memoization me tabelë hash (lig. 4–7) |
+| 5 | Popullatë planesh: kryqëzim rrugësh + LNS, disa "ishuj" | Popullata planesh | Bashkësi hash për ngjashmërinë |
+| 6 | Për rrjete shumë të mëdha: nënprobleme me pak kamionë | Divide and conquer | Divide and conquer |
 
-Hapat 4–6 ekzekutohen vetëm kur hapi 3 s'e arrin tavanin.
+Krejt kodi është në `street_cleaning.py`; kolona "Skedari" tregon pjesën përkatëse brenda tij. Hapat 4–6 ekzekutohen vetëm kur hapi 3 s'e arrin tavanin.
 
 ### Pse prerja greedy është minimale për turin e dhënë
 
@@ -65,7 +64,7 @@ dhe numri i segmenteve del minimal (argumenti "greedy stays ahead").
 
 Nëse pas një ishulli të vlefshëm një kamion rri kot (nën 90% të T) ndërsa një tjetër është plot, koha nis të ketë çmim sipas
 ngarkesës: `0.02 + 0.98·(t/T)^8`. Kështu punët e lehta kalojnë te kamioni i lirë dhe kamioni i rrallë (p.sh. L) mbetet për rrugët
-që veç ai i bën. Te instanca g kjo e ngriti rezultatin nga 0.9550 në 0.9608. Kur asnjë kamion s'rri kot, rregulla s'ndizet.
+që veç ai i bën. Te instanca g kjo e ngriti rezultatin nga 0.9549761292691884 në 0.9607622311992492. Kur asnjë kamion s'rri kot, rregulla s'ndizet.
 
 ## Kompleksiteti
 
@@ -81,11 +80,11 @@ K = detyra, C = kamionë.
 
 ## Lidhja me repo-n e grupit
 
-Kopjo dosjen `optimizer/` pranë `main.py` dhe shto:
+Kopjo `street_cleaning.py` pranë `main.py` dhe shto:
 
 ```python
-from optimizer import adapter as islands_lns
-ALGORITHMS["islands-lns"] = islands_lns.solve
+from street_cleaning import group_solve
+ALGORITHMS["islands-lns"] = group_solve
 ```
 
 pastaj `python main.py <instance.txt> --algorithm islands-lns`.
@@ -95,7 +94,7 @@ pastaj `python main.py <instance.txt> --algorithm islands-lns`.
 Të gjitha rezultatet më poshtë u pranuan nga validatori zyrtar (kodi C++ i organizatës CLIPP; për qytetet mbi 10,000 nyje
 u hoqën vetëm kufijtë e madhësisë). Makina e testimit: 2 bërthama në 2.1 GHz.
 
-**100 instancat e reja** (`solutions/test_100`): 100/100 valide dhe optimale të vërtetuara, shuma 48.160376234, 109 s gjithsej.
+**100 instancat e reja** (`solutions/test_100`): 100/100 valide dhe optimale të vërtetuara, shuma 48.160376234176695, 109 s gjithsej.
 
 **10 qytetet "hardened"**: 10/10 optimale, 63 s gjithsej.
 
@@ -103,17 +102,17 @@ u hoqën vetëm kufijtë e madhësisë). Makina e testimit: 2 bërthama në 2.1 
 
 | Instanca | Score |
 |---|---:|
-| Gara CLIPP, C | 0.8216 |
-| Gara CLIPP, O | 0.8053 |
-| Gara CLIPP, E | 0.8470 |
-| A | 0.9179 |
-| B | 1.0000 |
-| C | 0.9572 |
-| D | 0.9095 |
-| E | 0.7925 |
-| E hardened | 0.4448 |
-| Presheva realistic | 0.9280 |
-| Ulqini realistic | 0.9169 |
+| Gara CLIPP, C | 0.8215618408454708 |
+| Gara CLIPP, O | 0.8053245115370671 |
+| Gara CLIPP, E | 0.8470210038989273 |
+| A | 0.9178796113613521 |
+| B | 1.0 |
+| C | 0.9572149516131075 |
+| D | 0.9094969115226073 |
+| E | 0.7924898480045476 |
+| E hardened | 0.44477082070787766 |
+| Presheva realistic | 0.9280299053679877 |
+| Ulqini realistic | 0.916943743568637 |
 
 Presheva u ekzekutua me `--effort 2`, Ulqini me `--effort 1 --threads 1` (15 min), tjerat me `--effort 8` (3 s deri 10 min).
 
@@ -122,21 +121,21 @@ me `--effort 8`:
 
 | Instanca | Score |
 |---|---:|
-| a | 0.7046 |
-| b | 0.9677 |
-| c | 0.8216 |
+| a | 0.7046322984864973 |
+| b | 0.9677375207087805 |
+| c | 0.8215618408454708 |
 | d | e pamundur (provë) |
-| e | 0.8470 |
-| f | 0.8248 |
-| g | 0.9608 |
+| e | 0.8470210038989273 |
+| f | 0.8248050432896002 |
+| g | 0.9607622311992492 |
 | i | e pamundur (provë) |
-| j | 0.8498 |
-| k | 0.8475 |
-| m | 0.8018 |
-| n | 0.9472 |
-| o | 0.8053 |
+| j | 0.8497562262043798 |
+| k | 0.8474739192472983 |
+| m | 0.8018498940485981 |
+| n | 0.9472492291765129 |
+| o | 0.8053245115370671 |
 
-Për d dhe i, `prove_infeasible.py` vërteton se zgjidhja valide s'ekziston: kamionëve që guxojnë t'i bëjnë rrugët e detyrueshme u mungon koha edhe në rastin ideal.
+Për d dhe i zgjidhja valide s'ekziston: kamionëve që guxojnë t'i bëjnë rrugët e detyrueshme u mungon koha edhe në rastin ideal.
 
 **Test qëndrueshmërie**: 10 nga 100 instancat, me 1 deri 4 kamionë më pak. 8/10 valide, që të 8-tat optimale.
 Për dy të tjerat s'u gjet plan valid.
@@ -150,19 +149,20 @@ para se ta lexojë zgjidhjen. Të gjitha rregullat e tjera dhe formula e score-i
 
 | Dosja | Instanca | Nyje | Rrugë | Kamionë | T (s) | Statusi | Score | Kufiri |
 |---|---|---:|---:|---:|---:|---|---:|---:|
-| `new_3` | BR-Brasilia | 20 816 | 27 615 | 47 | 40 000 | VALID | 1.000000000 | 1.0 |
-| `new_3` | CN-Chongqing | 76 836 | 105 081 | 221 | 100 000 | VALID | 1.000000000 | 1.0 |
-| `new_3` | VN-Hanoi | 114 001 | 140 174 | 106 | 80 000 | VALID | 1.000000000 | 1.0 |
-| `new_3_full_T` | BR-Brasilia | 20 816 | 27 615 | 47 | 86 259 | VALID | 1.000000000 | 1.0 |
-| `new_3_full_T` | CN-Chongqing | 76 836 | 105 081 | 221 | 211 014 | VALID | 1.000000000 | 1.0 |
-| `new_3_full_T` | VN-Hanoi | 114 001 | 140 174 | 106 | 276 492 | VALID | 1.000000000 | 1.0 |
-| `test_100` | DE-Dortmund | 54 353 | 60 904 | 44 | 166 467 | VALID | 0.483827787 | 0.483827787 |
-| `test_100` | KR-Gimhae | 14 628 | 19 161 | 40 | 67 741 | VALID | 0.481331103 | 0.481331103 |
-| `test_100` | ZA-Pretoria | 139 090 | 182 475 | 117 | 316 853 | VALID | 0.483499109 | 0.483499109 |
+| `new_3` | BR-Brasilia | 20 816 | 27 615 | 47 | 40 000 | VALID | 1.0 | 1.0 |
+| `new_3` | CN-Chongqing | 76 836 | 105 081 | 221 | 100 000 | VALID | 1.0 | 1.0 |
+| `new_3` | VN-Hanoi | 114 001 | 140 174 | 106 | 80 000 | VALID | 1.0 | 1.0 |
+| `new_3_full_T` | BR-Brasilia | 20 816 | 27 615 | 47 | 86 259 | VALID | 1.0 | 1.0 |
+| `new_3_full_T` | CN-Chongqing | 76 836 | 105 081 | 221 | 211 014 | VALID | 1.0 | 1.0 |
+| `new_3_full_T` | VN-Hanoi | 114 001 | 140 174 | 106 | 276 492 | VALID | 1.0 | 1.0 |
+| `test_100` | DE-Dortmund | 54 353 | 60 904 | 44 | 166 467 | VALID | 0.4838277874515676 | 0.4838277874515641 |
+| `test_100` | KR-Gimhae | 14 628 | 19 161 | 40 | 67 741 | VALID | 0.4813311027526447 | 0.4813311027526366 |
+| `test_100` | ZA-Pretoria | 139 090 | 182 475 | 117 | 316 853 | VALID | 0.4834991092767631 | 0.48349910927691464 |
 
 - `new_3` (instancat në `instances_new/`) dhe `new_3_full_T` (në `instances_new_full_T/`) janë të njëjtat qytete me kohë të
   ndryshme `T`. Me flotë të përzier S/M/L çdo rrugë pastrohet nga klasa që i përshtatet saktë, prandaj humbja e ujit është 0
   dhe score-i arrin maksimumin absolut 1.0 (Coverage = Efficiency = 1).
+- Score dhe kufiri janë me të gjitha shifrat e `double`; dallimi në shifrën e 15-të te `test_100` vjen nga radha e mbledhjes, jo nga zgjidhja.
 - Ekzekutimi i dytë i solverit i riprodhon zgjidhjet bit për bit (determinizëm). Koha: 1–37 s për instancë.
 
 ## Kufizimet
